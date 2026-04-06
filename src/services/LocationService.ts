@@ -110,10 +110,10 @@ export class LocationService {
       return {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
-        altitude: location.coords.altitude,
-        accuracy: location.coords.accuracy,
-        heading: location.coords.heading,
-        speed: location.coords.speed,
+        altitude: location.coords.altitude ?? undefined,
+        accuracy: location.coords.accuracy ?? undefined,
+        heading: location.coords.heading ?? undefined,
+        speed: location.coords.speed ?? undefined,
       };
     } catch (error) {
       console.error('Error getting current location:', error);
@@ -149,10 +149,10 @@ export class LocationService {
           callback({
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
-            altitude: location.coords.altitude,
-            accuracy: location.coords.accuracy,
-            heading: location.coords.heading,
-            speed: location.coords.speed,
+            altitude: location.coords.altitude ?? undefined,
+            accuracy: location.coords.accuracy ?? undefined,
+            heading: location.coords.heading ?? undefined,
+            speed: location.coords.speed ?? undefined,
           });
         }
       );

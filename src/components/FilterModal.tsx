@@ -12,9 +12,9 @@ import {
   TouchableOpacity,
   ScrollView,
   Switch,
-  Slider,
   Dimensions,
 } from 'react-native';
+import Slider from '@react-native-community/slider';
 import {
   InteractionFilter,
   Gender,
@@ -141,8 +141,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             <Text style={styles.sliderLabel}>Min Age: {minAge}</Text>
             <Slider
               style={styles.slider}
-              min={18}
-              max={Math.min(maxAge - 1, 80)}
+              minimumValue={18}
+              maximumValue={Math.min(maxAge - 1, 80)}
               value={minAge}
               onValueChange={setMinAge}
               step={1}
@@ -151,8 +151,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             <Text style={styles.sliderLabel}>Max Age: {maxAge}</Text>
             <Slider
               style={styles.slider}
-              min={Math.max(minAge + 1, 19)}
-              max={80}
+              minimumValue={Math.max(minAge + 1, 19)}
+              maximumValue={80}
               value={maxAge}
               onValueChange={setMaxAge}
               step={1}
@@ -169,8 +169,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             <Text style={styles.distanceValue}>{maxDistance} km</Text>
             <Slider
               style={styles.slider}
-              min={1}
-              max={100}
+              minimumValue={1}
+              maximumValue={100}
               value={maxDistance}
               onValueChange={setMaxDistance}
               step={5}
@@ -389,6 +389,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#666',
+  },
+  contentBottomSpacing: {
+    height: 20,
   },
 });
 

@@ -15,10 +15,10 @@ import {
   Alert,
   SafeAreaView,
 } from 'react-native';
-import { UserProfile, NearbyUser } from '../types';
+import { UserProfile, NearbyUser, InteractionFilter } from '../types';
 import { ProfileCard } from '../components/ProfileCard';
 import { FilterModal } from '../components/FilterModal';
-import LocationService, { formatDistance } from '../services/LocationService';
+import LocationService from '../services/LocationService';
 import FilterService from '../services/FilterService';
 import { useUser } from '../context/UserContext';
 import { seedUsers } from '../utils/seedData';
@@ -40,12 +40,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const { width } = Dimensions.get('window');
 
-  // Load nearby users on mount and when filter changes
-  useEffect(() => {
-    loadNearbyUsers();
-  }, []);
-
-  const loadNearbyUsers = async () => {
+  const loadNearbyUsers = React.useCallback(async () => {
     try {
       setIsLoading(true);
 
@@ -77,7 +72,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       Alert.alert('Error', 'Failed to load users');
       setIsLoading(false);
     }
-  };
+  }, [currentUser, getCurrentFilter]);
+
+  // Load nearby users on mount and when filter changes
+  useEffect(() => {
+    loadNearbyUsers();
+  }, [loadNearbyUsers]);
 
   const handleInteract = (userId: string) => {
     const user = nearbyUsers.find((u) => u.user.id === userId)?.user;

@@ -61,8 +61,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUserState] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentFilter, setCurrentFilter] = useState<InteractionFilter | null>(
-    null
+  const [currentFilter, setCurrentFilter] = useState<InteractionFilter>(
+    FilterService.createDefaultAgeFilter(28)
   );
 
   // Initialize user on mount
@@ -187,7 +187,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const logout = useCallback(() => {
     setCurrentUserState(null);
-    setCurrentFilter(null);
+    setCurrentFilter(FilterService.createDefaultAgeFilter(28));
     // In a real app, clear auth tokens
     // await api.logout();
   }, []);
