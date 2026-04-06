@@ -3,7 +3,7 @@
  * Mock data for development and testing
  */
 
-import { UserProfile, Event, InteractionFilter, Gender } from '../types';
+import { UserProfile, Event, Gender } from '../types';
 
 export const seedUsers: UserProfile[] = [
   {

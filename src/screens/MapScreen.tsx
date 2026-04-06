@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Alert,
-  Dimensions,
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { UserProfile, NearbyUser, Coordinates } from '../types';
@@ -30,8 +29,6 @@ export const MapScreen: React.FC<MapScreenProps> = ({ users, onUserSelected }) =
   const [isLoading, setIsLoading] = useState(true);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const { currentUser, getCurrentFilter } = useUser();
-
-  const { width, height } = Dimensions.get('window');
 
   // Initialize map and load nearby users
   useEffect(() => {

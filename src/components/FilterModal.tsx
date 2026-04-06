@@ -11,17 +11,13 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
-  Switch,
-  Slider,
-  Dimensions,
 } from 'react-native';
+import Slider from '@react-native-community/slider';
 import {
   InteractionFilter,
   Gender,
   PREDEFINED_INTERESTS,
-  PREDEFINED_SKILLS,
 } from '../types';
-import FilterService from '../services/FilterService';
 
 interface FilterModalProps {
   visible: boolean;
@@ -48,8 +44,6 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   ]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [filterName, setFilterName] = useState('My Filter');
-
-  const { width } = Dimensions.get('window');
 
   useEffect(() => {
     if (initialFilter) {
@@ -389,6 +383,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#666',
+  },
+  contentBottomSpacing: {
+    height: 20,
   },
 });
 

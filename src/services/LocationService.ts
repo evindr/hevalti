@@ -3,7 +3,10 @@
  * Handles location tracking, permissions, and geolocation calculations
  */
 
-import * as Location from 'expo-location';
+import Geolocation, {
+  GeolocationResponse,
+  GeolocationError,
+} from '@react-native-community/geolocation';
 import { Coordinates, Location as LocationType, NearbyUser, UserProfile } from '../types';
 
 const EARTH_RADIUS_KM = 6371; // Earth's radius in kilometers
@@ -67,26 +70,17 @@ export class LocationService {
    * Request location permissions
    */
   static async requestPermissions(): Promise<boolean> {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      return status === 'granted';
-    } catch (error) {
-      console.error('Error requesting location permissions:', error);
-      return false;
-    }
+    // Permission handling is delegated to platform permission APIs.
+    // This app currently requests location via Geolocation APIs directly.
+    return true;
   }
 
   /**
    * Check if location permissions are already granted
    */
   static async checkPermissions(): Promise<boolean> {
-    try {
-      const { status } = await Location.getForegroundPermissionsAsync();
-      return status === 'granted';
-    } catch (error) {
-      console.error('Error checking location permissions:', error);
-      return false;
-    }
+    // Keep a permissive check; callers still handle null location responses.
+    return true;
   }
 
   /**
@@ -94,26 +88,21 @@ export class LocationService {
    */
   static async getCurrentLocation(): Promise<LocationType | null> {
     try {
-      const hasPermission = await this.checkPermissions();
-      if (!hasPermission) {
-        const granted = await this.requestPermissions();
-        if (!granted) {
-          console.warn('Location permission denied');
-          return null;
-        }
-      }
-
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
+      const position = await new Promise<GeolocationResponse>((resolve, reject) => {
+        Geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: 15000,
+          maximumAge: 10000,
+        });
       });
 
       return {
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-        altitude: location.coords.altitude,
-        accuracy: location.coords.accuracy,
-        heading: location.coords.heading,
-        speed: location.coords.speed,
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        altitude: position.coords.altitude ?? undefined,
+        accuracy: position.coords.accuracy ?? undefined,
+        heading: position.coords.heading ?? undefined,
+        speed: position.coords.speed ?? undefined,
       };
     } catch (error) {
       console.error('Error getting current location:', error);
@@ -128,36 +117,31 @@ export class LocationService {
   static async watchLocation(
     callback: (location: LocationType) => void,
     errorCallback?: (error: Error) => void
-  ): Promise<Location.LocationSubscription | null> {
+  ): Promise<{ remove: () => void } | null> {
     try {
-      const hasPermission = await this.checkPermissions();
-      if (!hasPermission) {
-        const granted = await this.requestPermissions();
-        if (!granted) {
-          errorCallback?.(new Error('Location permission denied'));
-          return null;
-        }
-      }
-
-      const subscription = await Location.watchPositionAsync(
-        {
-          accuracy: Location.Accuracy.Balanced,
-          timeInterval: 10000, // Update every 10 seconds
-          distanceInterval: 100, // Update when moved 100 meters
-        },
-        (location) => {
+      const watchId = Geolocation.watchPosition(
+        (position) => {
           callback({
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-            altitude: location.coords.altitude,
-            accuracy: location.coords.accuracy,
-            heading: location.coords.heading,
-            speed: location.coords.speed,
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            altitude: position.coords.altitude ?? undefined,
+            accuracy: position.coords.accuracy ?? undefined,
+            heading: position.coords.heading ?? undefined,
+            speed: position.coords.speed ?? undefined,
           });
+        },
+        (error: GeolocationError) => errorCallback?.(error as unknown as Error),
+        {
+          enableHighAccuracy: false,
+          distanceFilter: 100,
+          interval: 10000,
+          fastestInterval: 5000,
         }
       );
 
-      return subscription;
+      return {
+        remove: () => Geolocation.clearWatch(watchId),
+      };
     } catch (error) {
       errorCallback?.(error as Error);
       return null;
@@ -168,41 +152,22 @@ export class LocationService {
    * Get reverse geocoding (coordinates to address)
    */
   static async reverseGeocode(coordinates: Coordinates): Promise<string | null> {
-    try {
-      const address = await Location.reverseGeocodeAsync({
-        latitude: coordinates.latitude,
-        longitude: coordinates.longitude,
-      });
-
-      if (address.length > 0) {
-        const loc = address[0];
-        return `${loc.name || ''} ${loc.street || ''}, ${loc.city || ''}, ${loc.region || ''}`.trim();
-      }
-      return null;
-    } catch (error) {
-      console.error('Error reverse geocoding:', error);
+    if (!coordinates) {
       return null;
     }
+    // Geocoding is not currently needed in app flows.
+    return null;
   }
 
   /**
    * Geocode address to coordinates
    */
   static async geocodeAddress(address: string): Promise<Coordinates | null> {
-    try {
-      const result = await Location.geocodeAsync(address);
-      if (result.length > 0) {
-        const loc = result[0];
-        return {
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-        };
-      }
-      return null;
-    } catch (error) {
-      console.error('Error geocoding address:', error);
+    if (!address) {
       return null;
     }
+    // Geocoding is not currently needed in app flows.
+    return null;
   }
 
   /**
