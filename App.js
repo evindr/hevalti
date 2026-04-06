@@ -52,7 +52,7 @@ const HomeStackNavigator = () => {
       >
         {() => (
           <ProfileDetailScreen
-            user={selectedUser!}
+            user={selectedUser}
             distanceKm={selectedDistance}
             onConnect={() => {}}
             onBlock={() => {}}
@@ -164,7 +164,5 @@ const App = () => {
     </UserProvider>
   );
 };
-
-export default App;
 
 export default App;
