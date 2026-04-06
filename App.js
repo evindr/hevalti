@@ -3,11 +3,12 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text } from 'react-native';
+import MapView from 'react-native-maps';
 import { UserProvider } from './src/context/UserContext';
-import { HomeScreen } from './src/screens/HomeScreen';
-import { MapScreen } from './src/screens/MapScreen';
-import { EventsScreen } from './src/screens/EventsScreen';
-import { ProfileDetailScreen } from './src/screens/ProfileDetailScreen';
+import HomeScreen from './src/screens/HomeScreen';
+import MapScreen from './src/screens/MapScreen';
+import EventsScreen from './src/screens/EventsScreen';
+import ProfileDetailScreen from './src/screens/ProfileDetailScreen';
 import { UserProfile, Event } from './src/types';
 import { seedUsers } from './src/utils/seedData';
 
@@ -52,7 +53,7 @@ const HomeStackNavigator = () => {
       >
         {() => (
           <ProfileDetailScreen
-            user={selectedUser!}
+            user={selectedUser}
             distanceKm={selectedDistance}
             onConnect={() => {}}
             onBlock={() => {}}
@@ -164,7 +165,5 @@ const App = () => {
     </UserProvider>
   );
 };
-
-export default App;
 
 export default App;
