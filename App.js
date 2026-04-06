@@ -3,13 +3,11 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text } from 'react-native';
-import MapView from 'react-native-maps';
 import { UserProvider } from './src/context/UserContext';
 import HomeScreen from './src/screens/HomeScreen';
 import MapScreen from './src/screens/MapScreen';
 import EventsScreen from './src/screens/EventsScreen';
 import ProfileDetailScreen from './src/screens/ProfileDetailScreen';
-import { UserProfile, Event } from './src/types';
 import { seedUsers } from './src/utils/seedData';
 
 const Stack = createNativeStackNavigator();
@@ -19,8 +17,8 @@ const Tab = createBottomTabNavigator();
  * Home Stack Navigator
  */
 const HomeStackNavigator = () => {
-  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
-  const [selectedDistance, setSelectedDistance] = useState<number>(0);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedDistance, setSelectedDistance] = useState(0);
 
   return (
     <Stack.Navigator
@@ -68,8 +66,6 @@ const HomeStackNavigator = () => {
  * Events Stack Navigator
  */
 const EventsStackNavigator = () => {
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
-
   return (
     <Stack.Navigator
       screenOptions={{
@@ -84,8 +80,7 @@ const EventsStackNavigator = () => {
       >
         {() => (
           <EventsScreen
-            onEventDetails={(event) => {
-              setSelectedEvent(event);
+            onEventDetails={() => {
               // Navigate to event detail
             }}
           />
@@ -104,7 +99,7 @@ const MainApp = () => {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarLabel: undefined,
-        tabBarIcon: ({ color, size }) => {
+        tabBarIcon: () => {
           let icon = '🏠';
           if (route.name === 'HomeTab') icon = '🏠';
           else if (route.name === 'EventsTab') icon = '📅';

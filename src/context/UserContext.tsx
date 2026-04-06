@@ -9,8 +9,6 @@ import {
   Location as LocationType,
   InteractionFilter,
   Gender,
-  PREDEFINED_INTERESTS,
-  PREDEFINED_SKILLS,
 } from '../types';
 import LocationService from '../services/LocationService';
 import FilterService from '../services/FilterService';
@@ -61,8 +59,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUserState] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentFilter, setCurrentFilter] = useState<InteractionFilter | null>(
-    null
+  const [currentFilter, setCurrentFilter] = useState<InteractionFilter>(
+    FilterService.createDefaultAgeFilter(28)
   );
 
   // Initialize user on mount
@@ -158,9 +156,6 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const getCurrentFilter = useCallback((): InteractionFilter => {
-    if (!currentFilter) {
-      throw new Error('No filter set');
-    }
     return currentFilter;
   }, [currentFilter]);
 

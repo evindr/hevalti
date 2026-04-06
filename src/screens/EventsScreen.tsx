@@ -13,7 +13,6 @@ import {
   ActivityIndicator,
   SafeAreaView,
   Alert,
-  Dimensions,
 } from 'react-native';
 import { Event } from '../types';
 import { EventCard } from '../components/EventCard';
@@ -29,8 +28,6 @@ export const EventsScreen: React.FC<EventsScreenProps> = ({ onEventDetails }) =>
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-
-  const { width } = Dimensions.get('window');
 
   // Load events on mount
   useEffect(() => {
